@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Basic To-Do App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 600px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .input-group input[type="text"] {
+      flex: 1;
+      padding: 10px;
+      font-size: 16px;
+    }
+    .input-group input[type="datetime-local"] {
+      padding: 10px;
+      font-size: 16px;
+    }
+    .input-group button {
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    ul.task-list {
+      list-style: none;
+      padding: 0;
+    }
+    ul.task-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #f9f9f9;
+      border-radius: 4px;
+    }
+    ul.task-list li.completed {
+      text-decoration: line-through;
+      color: #888;
+      background: #e0e0e0;
+    }
+    .task-info {
+      flex: 1;
+      margin-right: 10px;
+    }
+    .buttons {
+      display: flex;
+      gap: 5px;
+    }
+    .buttons button {
+      padding: 5px 10px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .exit-message {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 18px;
+      color: #333;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>To-Do App</h1>
+    
+    <div class="input-group">
+      <input type="text" id="taskInput" placeholder="Enter task description">
+      <input type="datetime-local" id="taskDateTime">
+      <button id="addButton">Add Task</button>
+    </div>
+
+    <ul class="task-list" id="taskList"></ul>
+
+    <button id="exitButton" style="margin-top:20px;">Exit App</button>
+    <div class="exit-message" id="exitMessage">App has exited. Thanks for using!</div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById('taskInput');
+    const taskDateTimeInput = document.getElementById('taskDateTime');
+    const addButton = document.getElementById('addButton');
+    const taskList = document.getElementById('taskList');
+    const exitButton = document.getElementById('exitButton');
+    const exitMessage = document.getElementById('exitMessage');
+
+    let tasks = [];
+
+    function renderTasks() {
+      taskList.innerHTML = '';
+      tasks.forEach((task, index) => {
+        const li = document.createElement('li');
+        li.className = task.completed ? 'completed' : '';
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'task-info';
+        infoDiv.innerHTML = `
+          <strong>${task.text}</strong><br>
+          <small>${task.dateTime || 'No date/time set'}</small>
+        `;
+        li.appendChild(infoDiv);
+
+        const btnDiv = document.createElement('div');
+        btnDiv.className = 'buttons';
+
+        const completeBtn = document.createElement('button');
+        completeBtn.textContent = task.completed ? 'Undo' : 'Complete';
+        completeBtn.onclick = () => {
+          tasks[index].completed = !tasks[index].completed;
+          renderTasks();
+        };
+        btnDiv.appendChild(completeBtn);
+
+        const editBtn = document.createElement('button');
+        editBtn.textContent = 'Edit';
+        editBtn.onclick = () => {
+          const newText = prompt('Edit task description:', task.text);
+          if (newText !== null) {
+            tasks[index].text = newText;
+            const newDateTime = prompt('Edit date/time (YYYY-MM-DDThh:mm):', task.dateTime);
+            tasks[index].dateTime = newDateTime;
+            renderTasks();
+          }
+        };
+        btnDiv.appendChild(editBtn);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.textContent = 'Delete';
+        deleteBtn.onclick = () => {
+          tasks.splice(index, 1);
+          renderTasks();
+        };
+        btnDiv.appendChild(deleteBtn);
+
+        li.appendChild(btnDiv);
+        taskList.appendChild(li);
+      });
+    }
+
+    addButton.onclick = () => {
+      const text = taskInput.value.trim();
+      const dateTime = taskDateTimeInput.value;
+      if (!text) {
+        alert('Please enter a task description.');
+        return;
+      }
+      tasks.push({ text, dateTime, completed: false });
+      taskInput.value = '';
+      taskDateTimeInput.value = '';
+      renderTasks();
+    };
+
+    exitButton.onclick = () => {
+      document.querySelector('.container').style.display = 'none';
+      exitMessage.style.display = 'block';
+    };
+
+    renderTasks();
+  </script>
+</body>
+</html>
